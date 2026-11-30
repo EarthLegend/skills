@@ -1,6 +1,6 @@
 # Changelog
 
-One entry per release, written by the publishing script in LGND's source repository.
+One entry per release, written by the publishing script in Legend's source repository.
 
 ## lgnd-geo 0.1.4 (2026-10-08)
 
