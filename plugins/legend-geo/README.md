@@ -1,4 +1,4 @@
-# lgnd-geo
+# legend-geo
 
 The LGND Geo MCP server and the skills that use it, installed together. The server searches, views, classifies and checks places on Earth from imagery embeddings. It covers two indexes:
 
@@ -11,10 +11,10 @@ In Claude Code:
 
 ```
 claude plugin marketplace add EarthLegend/skills
-claude plugin install lgnd-geo@lgnd
+claude plugin install legend-geo@legend
 ```
 
-In claude.ai or Claude Desktop, go to Customize → Plugins → Add marketplace, add `EarthLegend/skills`, then install `lgnd-geo`.
+In claude.ai or Claude Desktop, go to Customize → Plugins → Add marketplace, add `EarthLegend/skills`, then install `legend-geo`.
 
 The first Geo tool call opens a sign-in to your LGND account. Free accounts have a daily limit on tool calls.
 
@@ -27,7 +27,7 @@ Finds every place of one kind in an area, such as solar farms, wind turbines, la
 You can ask plainly, or call the skill by name. Name a place and roughly how big an area to cover:
 
 ```
-/lgnd-geo:find-in-area How many wind turbines are there in an area about 10 km across,
+/legend-geo:find-in-area How many wind turbines are there in an area about 10 km across,
 around Ellsworth, Illinois? Where are they?
 ```
 
