@@ -1,9 +1,9 @@
 ---
 name: geo-basics
-description: Read before calling any LGND Geo tool (search_place_find, search_change_find, search_similar_change_find, discover_*, toolbox_classifier_*, reasoning_imagery_check). How to choose between published data, live sources and imagery, and how to report only what the imagery check confirmed.
+description: Read before calling any Legend Geo tool (index_search_*, area_*, node_*, classifier_*, imagery_*). How to choose between published data, live sources and imagery, and how to report only what the imagery check confirmed.
 ---
 
-# Answering with LGND Geo
+# Answering with Legend Geo
 
 Geo's tools find, compare and label places from embeddings of imagery. They are good at
 *where* and *what it looks like*. They are not a register of facts, and they are not live. The
@@ -23,12 +23,17 @@ best answers pair them with what you can find elsewhere.
 
 - **Say the newest date** behind every finding. "As of the 2023 NAIP photo" is an answer;
   "currently" is not.
-- **Lead with coordinates and node ids** for every finding (`naip/obs:123`, 33.45, -112.07),
+- **Lead with coordinates and node ids** for every finding (`naip/obs:94bc5be2b5a250931062213d68e7f79f`, 33.45, -112.07),
   so the person can look for themselves.
-- Run `reasoning_imagery_check` on each claim before you state it. Report as **confirmed**
-  only the places in its `supported_at`. Say how many places were checked and how many were
-  rejected, and what the rejected ones showed instead. It checks the first six places it is
-  given; places you didn't check are *candidates*, and say so.
+- Check each claim with `imagery_check` before you state it, listing its look-alikes in
+  `claims` when a place could be one of a few kinds. Report as **confirmed** only the yeses,
+  each for the claim it `fits`. Say how many places were judged, how many were no or maybe,
+  and what the noes showed instead. It checks the first 30 places with imagery; any other
+  place is a *candidate*: say so.
+- **Name each finding's look-alikes and how each was ruled out**: other kinds that look the
+  same (a quarry pond for a reservoir), and for a change, season, weather and stage (a fallow
+  field for cleared land). Check them in `claims` or compare like-season dates. If one wasn't
+  ruled out, say so.
 - A search result is a lead, not a finding. Search returns the best matches, never "all of
   them": don't count search results as a total. To find or count every place of one kind in
   an area, use the `find-in-area` skill.

@@ -1,6 +1,6 @@
 # legend-geo
 
-The LGND Geo MCP server and the skills that use it, installed together. The server searches, views, classifies and checks places on Earth from imagery embeddings. It covers two indexes:
+The Legend Geo MCP server and the skills that use it, installed together. The server searches, views, classifies and checks places on Earth from imagery embeddings. It covers two indexes:
 
 - `naip`: US aerial imagery from 2020 to 2024. Its places are about 150 m across.
 - `s2`: Sentinel-2 over the world's land, monthly since 2017. Its places are about 1.2 km across.
@@ -16,7 +16,7 @@ claude plugin install legend-geo@legend
 
 In claude.ai or Claude Desktop, go to Customize → Plugins → Add marketplace, add `EarthLegend/skills`, then install `legend-geo`.
 
-The first Geo tool call opens a sign-in to your LGND account. Free accounts have a daily limit on tool calls.
+The first Geo tool call opens a sign-in to your Legend account. Free accounts have a daily limit on tool calls.
 
 ## Skills
 
@@ -48,7 +48,7 @@ What to expect:
 
 ### geo-basics
 
-How to answer with LGND Geo. It covers:
+How to answer with Legend Geo. It covers:
 
 - **What imagery can and can't answer:** counts and official figures start from a published list, and live conditions from live sources.
 - **What to report:** only what the imagery check confirmed, with its date, coordinates and node ids.
@@ -64,9 +64,13 @@ Chooses the index, the level and the dates for a question:
 
 `find-in-area` uses it to pick its index.
 
-Claude uses `geo-basics` and `selecting-index` on its own when a question needs them, so you don't need to call them by name.
+### show-imagery
+
+Shows Geo imagery in an artifact or report page: a place, a change's before and after, or a delivered image. The page fetches each image through the viewer's own Legend Geo connection, so a viewer without Legend Geo sees how to install it instead.
+
+Claude uses `geo-basics`, `selecting-index` and `show-imagery` on its own when a question needs them, so you don't need to call them by name.
 
 ## Notes
 
 - Building a classifier can take a few minutes, so the plugin sets a 6-minute tool timeout in `.mcp.json`.
-- To use it with other agents, point your MCP client at `https://geo.lgnd.ai/mcp`, which signs in with OAuth, and give the agent the `SKILL.md` files under `skills/`.
+- To use it with other agents, point your MCP client at `https://geo.legend.earth/mcp`, which signs in with OAuth, and give the agent the `SKILL.md` files under `skills/`.
