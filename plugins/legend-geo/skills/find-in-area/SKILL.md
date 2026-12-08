@@ -1,6 +1,6 @@
 ---
 name: find-in-area
-description: Find every place of one kind in an area with an LGND Geo classifier, a wall-to-wall map and count where a search gives the best few. Use when the person wants all of a kind of place in an area, or how many there are.
+description: Find every place of one kind in an area with a Legend Geo classifier, a wall-to-wall map and count where a search gives the best few. Use when the person wants all of a kind of place in an area, or how many there are.
 ---
 
 # Finding all of one thing in an area
@@ -13,8 +13,8 @@ A search finds the best few matches. A classifier labels every place in an area,
 - **Place**: one image tile of an index. The classifier gives each place one label, for what covers most of it.
 - **Site**: one real target, such as one solar farm. It can cover several neighbouring places.
 - **Point**: an example given to the build as `{"lat": ..., "lon": ...}`. It stands for the whole place it falls in.
-- **Node id**: the id of one image of a place, such as `naip/obs:250109666`, in the `node` column of the tools' results. A place has one per image.
-- **Check**: a `reasoning_imagery_check` call. It tests a **claim** (a short description, such as "a football stadium with stands") against each place's image. The build's `check` field is something else: how many of a label's examples fall under their own label.
+- **Node id**: the id of one image of a place, such as `naip/obs:94bc5be2b5a250931062213d68e7f79f` (its chip id), in the `node` column of the tools' results. A place has one per image.
+- **Check**: a `imagery_check` call. It tests one or more **claims** (short descriptions, such as "a football stadium with stands", in `claims`) against each place's image. The build's `check` field is something else: how many of a label's examples fall under their own label.
 
 ## Choose the index
 
@@ -22,19 +22,20 @@ Choose naip or s2 with the `selecting-index` skill. To find every target, the in
 
 ## Reading the tools
 
-`reasoning_imagery_check`:
+`imagery_check`:
 
-- It checks the first six places of a call. The places that pass are in `supported_at`, and `shows` says what each rejected place shows.
-- Its verdict depends on the claim's wording as well as the image, most of all on s2's 10 m images. The first time you use a claim, include two controls among the six places:
+- It checks the first 30 places of a call that have imagery, in the order given. Each place in `places` `fits` one claim or none, with an `answer`: yes (sure), maybe (not sure) or no (none of them). Only a yes confirms a place, for the claim it fits.
+- Give the target's claim with its look-alikes in one call ("a runway", "a highway"), at most 5, each a kind a place can't also be: each place then says which it is, and you don't have to check again with another claim.
+- Its answers depend on the claim's wording as well as the image, most of all on s2's 10 m images. The first time you use a claim, include two controls among the places:
   - a place you know is the target (before your first check, the top match);
-  - one you know is not: a look-alike once you have one (a highway, for runways), otherwise a town centre from `discover_area_view` (outside the area is fine). A town centre is easy to reject, so swap in a look-alike as soon as you have one; a claim that passes nearly every match is too loose.
+  - one you know is not: a look-alike once you have one (a highway, for runways), otherwise a town centre from `area_view` (outside the area is fine). A town centre is easy to reject, so swap in a look-alike as soon as you have one; a claim that passes nearly every match is too loose.
 - Reword the claim if the known-not control passes, or if a target you know fails. Describe what every target shares, with its colour if that is unusual (an algae-green lake), and no more: "on a cleared pad beside a gravel road" passed both controls, then failed real wind turbines.
-- The claim is judged one place at a time, so a site's edge places, which show only part of the target, fail it. An edge place beside a site's other places whose `shows` names part of the target (one end of a stadium, a turbine's blade or shadow) belongs to that site, whatever the verdict. A target that covers ground (a lake, a forest) owns a place only where it covers most of it.
-- When a verdict looks wrong, check the opposite claim on the same places ("a highway", not "a runway"). If both pass, check a claim about the one feature that tells them apart (the stands, for a stadium).
-- Name kinds for what they are from above, whatever `shows` calls them.
-- A place said to be "blurry", "too dark" or under "thick clouds" tells you nothing about the claim: drop it. A whole call that comes back `unchecked` means one image failed: check in smaller groups to find it.
+- The claim is judged one place at a time, so a site's edge places, which show only part of the target, fail it. An edge place beside a site's other places whose `reason` names part of the target (one end of a stadium, a turbine's blade or shadow) belongs to that site, whatever its answer. A target that covers ground (a lake, a forest) owns a place only where it covers most of it.
+- When an answer looks wrong, check the same places again with the look-alike it might be added to `claims` ("a highway" beside "a runway"). If they come back maybe, check a claim about the one feature that tells them apart (the stands, for a stadium).
+- Name kinds for what they are from above, whatever `reason` calls them.
+- A place said to be "blurry", "too dark" or under "thick clouds" tells you nothing about the claim: drop it. A place missing from `places` was not judged: check it again, unless it is in `imagery_unavailable`, which has no imagery to check.
 
-`toolbox_classifier_apply`:
+`classifier_apply`:
 
 - Pass `limit` 200. The response has a grid and a list of places. One grid character covers about three places on naip and one on s2 and shows their majority, so small targets and `?` places often don't show in it: read places from the list.
 - The list's rows are shared among the labels, clearest first within each label. A label with more places than its share (about 200 divided by the number of labels) loses its least clear places from the list. In a 6 km naip box, background and look-alikes always do, so their `?` places and their places beside the target go unlisted until step 5's small boxes.
@@ -42,15 +43,15 @@ Choose naip or s2 with the `selecting-index` skill. To find every target, the in
 - A marginal call has a margin under 0.05. A `fit` of "close" can still be wrong.
 - Read the legend each time: label letters change between builds.
 
-Errors: retry a call that fails with `CLASSIFIER_CONFLICT`, `SERVICE_UNAVAILABLE`, `strabo 500` (even when it comes under `REQUEST_REFUSED`) or a bare "Server returned an error response", after a few minutes if it persists. Builds take one to five minutes, and a conflict can come at the end of one.
+Errors: retry a call that fails with a bare "Server returned an error response", after a few minutes if it persists. Builds take one to five minutes.
 
 ## Steps
 
 ### 1. Find positives
 
-- Call `search_place_find` in the area with `limit` 50:
-  - on naip, with `text` describing the target. A place matches once per image year, while the build uses the newest: once the first matches show the years, pass `start` for the newest year the whole area has (near a state line it can differ).
-  - on s2, choose `start` and `end` first (step 4) and give every call the same. Search `like` a checked place of the target that you know or the person names. If neither of you knows one, ask. `discover_area_view` at level `observations` over a box up to 3 km across lists its places' node ids.
+- Call `index_search_places` in the area with `limit` 50:
+  - on naip, with `text` describing the target. A place matches once per image year, while the build uses the newest: once the first matches show the years, pass the newest year the whole area has as `start` in `scope` (near a state line it can differ).
+  - on s2, choose `start` and `end` first (step 4) and give every call the same, in `scope`. Search `like` a checked place of the target that you know or the person names. If neither of you knows one, ask. `area_view` at level `observations` over a box up to 3 km across lists its places' node ids.
 - Check matches from each cluster of matches, and from across the ranking, not only the top. Lower matches that fail are hard negatives for step 2.
 - The search can miss whole sites. Also search any part of the area the matches leave empty, and around targets you know of, and check a few of those matches.
 
@@ -60,8 +61,8 @@ Errors: retry a call that fails with `CLASSIFIER_CONFLICT`, `SERVICE_UNAVAILABLE
 
 Look-alikes (hard negatives), kinds the classifier could take for the target:
 
-- Use the places that step 1's checks rejected, except a site's edge places (whose `shows` names part of the target).
-- On naip, search for each look-alike in words that don't also describe the target ("sports fields", not "running track", for stadiums). Check those matches with the target's claim: the rejected places are examples of the kind they show, and the supported ones are more positives.
+- Use the places that step 1's checks answered no, except a site's edge places (whose `reason` names part of the target).
+- On naip, search for each look-alike in words that don't also describe the target ("sports fields", not "running track", for stadiums). Check those matches with the target's claim and the look-alike's together: the places that fit the look-alike are examples of its kind, and the target's yeses are more positives.
 - On s2, put points on look-alikes you know in the area (tailings and towns, for mines).
 - A kind with fewer than 5 places: search for more, or merge it with a similar kind.
 - Keep at least one look-alike label. With only the target and background, the target takes the look-alikes, and no `?` shows.
@@ -76,8 +77,9 @@ Background (soft negatives), what the rest of the area is made of:
 
 ### 3. Build the classifier
 
-Call `toolbox_classifier_build` with a label for the target, one for each look-alike kind, and one for background.
+Call `classifier_build` with a label for the target, one for each look-alike kind, and one for background.
 
+- Give it a `name` for the target (`solar-farms`). Every build after the first keeps that `name` and sets `create_new_version`.
 - Give every example as a point. A point uses its place's newest clear image, which is the one the apply labels. A `{"text": ...}` example builds but never wins a place.
 - The build lists each example's node id. Check again any target example whose node id differs from the one you checked: a place can pass on one image and fail on another, even of the same date.
 - A `check` field short of full means one of that label's examples falls under another label or under none (a stray). Find it by applying to that label's examples as `nodes`, then check it:
@@ -90,14 +92,14 @@ Call `toolbox_classifier_build` with a label for the target, one for each look-a
 
 ### 4. Apply over the area
 
-- Call `toolbox_classifier_apply` at level `observations`, in boxes under 2,000 places: about 6 km across on naip, 50 km on s2. A refusal names the count.
+- Call `classifier_apply` at level `observations`, in boxes under 2,000 places: about 6 km across on naip, 50 km on s2. A refusal names the count.
 - Split a box whose target places outgrow the target's share of the list, unless the target covers large areas (lakes, forests): then take its sites' sizes from the grid.
 - A county on naip is hundreds of boxes: agree the area with the person first.
 - Cell levels read each cell as one square and find only targets that fill it.
 - On s2:
-  - Give the searches, the build and the applies the same `start` and `end`, about three months with clear images. `discover_area_view` at a cell level with `period` "month" shows each month's cloud. A place has an image a month, and a call over 10,000 images fails.
+  - Give the searches, the build and the applies the same `start` and `end` in `scope`, about three months with clear images. `area_view` at a cell level with `period` "month" shows each month's cloud. A place has an image a month, and a call over 10,000 images fails.
   - The apply reads each place's newest image in the window, cloudy or not. If many target places come back `c` (cloudy), end the window just after a clear date and build again, then check the examples again: their images change.
-  - Bright ground (tailings, salt flats) and water can read as cloud, and the check can pass a cloudy image as the target: check cloudy target places with the opposite claim too, which names the clouds.
+  - Bright ground (tailings, salt flats) and water can read as cloud, and the check can pass a cloudy image as the target: check cloudy target places with "thick clouds" added to `claims`, which names them.
 
 **Done when** every box of the area is applied.
 
@@ -124,4 +126,4 @@ Answer from the map and the checks you have made. Make no more checks only to sh
 - **Count**: the number of sites is the number of targets. A small, tall target (a wind turbine, a mast) can spread with its shadow over up to four touching places: count each group of touching places as one, and say the count is low where such targets stand close, since their groups touch. When the person gives a size, measure each site in places and name the sites near the line or cut by the area's edge.
 - **Area**, only when the person asks how much ground, or the target covers ground (a lake, a burn scar): the target's `counts` summed over the final classifier's boxes, plus places the checks supported outside them, minus places the checks rejected other than a site's edge places, times a place's area. Call it approximate.
 - Say which sites the checks support and which are only labelled, what may be under-found, and what you left for the person to decide.
-- **Offer a checked count** when the count is uncertain, with its cost (one check call per six places), and make it only if the person asks. To split groups of touching places, check every place of each group of three or more with a claim naming the part each target has once, at its centre, and its shadow doesn't (a turbine's hub, where its blades join): each place that passes is one target, and two touching places that pass are one.
+- **Offer a checked count** when the count is uncertain, with its cost (one check call per 30 places), and make it only if the person asks. To split groups of touching places, check every place of each group of three or more with a claim naming the part each target has once, at its centre, and its shadow doesn't (a turbine's hub, where its blades join): each place that passes is one target, and two touching places that pass are one.

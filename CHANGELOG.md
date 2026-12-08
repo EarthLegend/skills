@@ -2,6 +2,13 @@
 
 One entry per release, written by the publishing script in Legend's source repository.
 
+## legend-geo 0.1.5 (2026-12-08)
+
+- Skills: `find-in-area`, `geo-basics`, `selecting-index`, `show-imagery`
+- Source commit: `6930e1e`
+- New: `show-imagery`
+- Changed: `find-in-area`, `geo-basics`, `selecting-index`, `.mcp.json`
+
 ## lgnd-geo 0.1.4 (2026-10-08)
 
 - Skills: `find-in-area`, `geo-basics`, `selecting-index`

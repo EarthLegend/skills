@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "lgnd-geo": {
+    "legend-geo": {
       "type": "http",
-      "url": "https://geo.lgnd.ai/mcp",
+      "url": "https://geo.legend.earth/mcp",
       "timeout": 360000
     }
   }

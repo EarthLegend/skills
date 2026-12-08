@@ -1,6 +1,6 @@
 ---
 name: selecting-index
-description: Choose the LGND Geo index, level and time window for a question before searching or exploring: naip or s2, single observations or cells, which dates. Use when planning LGND Geo calls, and again when results come back empty, cloudy or at the wrong scale.
+description: "Choose the Legend Geo index, level and time window for a question before searching or exploring: naip or s2, single observations or cells, which dates. Use when planning Legend Geo calls, and again when results come back empty, cloudy or at the wrong scale."
 ---
 
 # Choosing an index, a level and dates
@@ -38,9 +38,9 @@ Compare the thing's size with what one place of the index covers:
 - naip takes words (`text`). s2 takes none: it needs an example of the thing, a node id
   (`like`) or points for a classifier.
 - To get an s2 example, use a place you know is the thing, or ask the person for one, and
-  check it with `reasoning_imagery_check` before you search from it.
+  check it with `imagery_check` before you search from it.
 - A thing found on naip can be followed through time on s2 at the same coordinates with
-  `discover_time_zoom`, as long as it is big enough to show at 10 m.
+  `node_follow`, as long as it is big enough to show at 10 m.
 
 ## Which level?
 
@@ -52,8 +52,9 @@ Compare the thing's size with what one place of the index covers:
 ## Which dates on s2?
 
 - Check `cloud` before trusting an s2 result; a cloudy month is not a change.
-- `discover_area_view` with `period` "month" shows each month's cloud over an area. Choose
-  a window of a few clear months, and give every call for the question the same window.
+- `area_view` with `period` "month" shows each month's cloud over an area. Choose
+  a window of a few clear months, and give every call for the question the same `start` and
+  `end` in `scope`.
 - Bright ground (tailings, salt flats) and water can read as cloud.
 
 ## Neither index fits
