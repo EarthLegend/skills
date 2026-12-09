@@ -1,7 +1,8 @@
 {
   "name": "legend-geo",
   "description": "Legend Geo: the Geo MCP server (search, discover, classify and check places on Earth from imagery embeddings) and the skills that drive it.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
+  "privacyPolicyUrl": "https://legend.earth/privacy-policy",
   "author": { "name": "Legend", "url": "https://github.com/EarthLegend" }
 }

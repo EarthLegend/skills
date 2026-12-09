@@ -2,6 +2,12 @@
 
 One entry per release, written by the publishing script in Legend's source repository.
 
+## legend-geo 0.1.6 (2026-12-09)
+
+- Skills: `find-in-area`, `geo-basics`, `selecting-index`, `show-imagery`
+- Source commit: `aa95343`
+- New: `.claude-plugin/icon.png`
+
 ## legend-geo 0.1.5 (2026-12-08)
 
 - Skills: `find-in-area`, `geo-basics`, `selecting-index`, `show-imagery`
