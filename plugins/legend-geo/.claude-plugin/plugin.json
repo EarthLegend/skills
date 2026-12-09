@@ -1,8 +1,23 @@
 {
   "name": "legend-geo",
   "description": "Legend Geo: the Geo MCP server (search, discover, classify and check places on Earth from imagery embeddings) and the skills that drive it.",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "license": "MIT",
+  "homepage": "https://legend.earth/geo",
+  "repository": "https://github.com/EarthLegend/skills",
+  "documentationUrl": "https://geo.legend.earth/mcp/docs",
+  "supportUrl": "https://legend.earth/contact",
   "privacyPolicyUrl": "https://legend.earth/privacy-policy",
+  "termsOfServiceUrl": "https://legend.earth/terms-of-service",
+  "keywords": [
+    "geospatial",
+    "satellite-imagery",
+    "aerial-imagery",
+    "earth-observation",
+    "remote-sensing",
+    "change-detection",
+    "sentinel-2",
+    "naip"
+  ],
   "author": { "name": "Legend", "url": "https://github.com/EarthLegend" }
 }
