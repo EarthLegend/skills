@@ -21,7 +21,7 @@ best answers pair them with what you can find elsewhere.
 
 ## 2. Report what was checked, and only that
 
-- **Say the newest date** behind every finding. "As of the 2023 NAIP photo" is an answer;
+- **Say the newest date** behind every finding. "As of the newest NAIP photo" is an answer;
   "currently" is not.
 - **Lead with coordinates and node ids** for every finding (`naip/obs:94bc5be2b5a250931062213d68e7f79f`, 33.45, -112.07),
   so the person can look for themselves.

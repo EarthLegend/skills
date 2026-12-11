@@ -1,20 +1,11 @@
 # legend-geo
 
-The Legend Geo MCP server and the skills that use it, installed together. The server searches, views, classifies and checks places on Earth from imagery embeddings. It covers two indexes:
+The Legend Geo MCP server and the skills that use it, in one plugin. The server searches, views, classifies and checks places on Earth from imagery embeddings. It covers two indexes:
 
-- `naip`: US aerial imagery from 2020 to 2024. Its places are about 150 m across.
-- `s2`: Sentinel-2 over the world's land, monthly since 2017. Its places are about 1.2 km across.
+- `naip`: US aerial imagery, 1 m. Its places are about 150 m across.
+- `s2`: Sentinel-2 over the world's land, monthly. Its places are about 1.2 km across.
 
-## Install
-
-In Claude Code:
-
-```
-claude plugin marketplace add EarthLegend/skills
-claude plugin install legend-geo@legend
-```
-
-In claude.ai or Claude Desktop, go to Customize → Plugins → Add marketplace, add `EarthLegend/skills`, then install `legend-geo`.
+## Account
 
 The first Geo tool call opens a sign-in to your Legend account. Free accounts have a daily limit on tool calls.
 
@@ -26,10 +17,8 @@ Finds every place of one kind in an area, such as solar farms, wind turbines, la
 
 You can ask plainly, or call the skill by name. Name a place and roughly how big an area to cover:
 
-```
-/legend-geo:find-in-area How many wind turbines are there in an area about 10 km across,
-around Ellsworth, Illinois? Where are they?
-```
+> /legend-geo:find-in-area How many wind turbines are there in an area about 10 km across,
+> around Ellsworth, Illinois? Where are they?
 
 Other questions it handles:
 
@@ -66,11 +55,10 @@ Chooses the index, the level and the dates for a question:
 
 ### show-imagery
 
-Shows Geo imagery in an artifact or report page: a place, a change's before and after, or a delivered image. The page fetches each image through the viewer's own Legend Geo connection, so a viewer without Legend Geo sees how to install it instead.
+Shows Geo imagery in an artifact or report page: a place, a change's before and after, or an image from Geo's catalog. The page fetches each image through the viewer's own Legend Geo connection, so a viewer without Legend Geo sees a note saying so instead.
 
 Claude uses `geo-basics`, `selecting-index` and `show-imagery` on its own when a question needs them, so you don't need to call them by name.
 
 ## Notes
 
-- Building a classifier can take a few minutes, so the plugin sets a 6-minute tool timeout in `.mcp.json`.
-- To use it with other agents, point your MCP client at `https://geo.legend.earth/mcp`, which signs in with OAuth, and give the agent the `SKILL.md` files under `skills/`.
+- Building a classifier can take a few minutes, so the plugin sets a 6-minute tool timeout.
